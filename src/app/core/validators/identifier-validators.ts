@@ -129,3 +129,16 @@ export function createInvalidLengthError(cleanedValue: string): ValidationError 
     position: 1,
   };
 }
+
+/** Unsupported characters are never removed or transliterated. */
+export function createUnexpectedCharacterError(character: string, position: number): ValidationError {
+  const codePoint = character.codePointAt(0)?.toString(16).toUpperCase().padStart(4, '0') ?? '';
+  return {
+    code: 'UNEXPECTED_CHARACTER',
+    field: 'identifier',
+    message: `Unexpected character “${character}” (U+${codePoint}) at position ${position}. Use ASCII letters and digits with the appropriate identifier format. No replacement was made.`,
+    actual: character,
+    expected: 'ASCII letters and digits, with a hyphen for LLPIN',
+    position,
+  };
+}

@@ -339,30 +339,23 @@ describe('core validation — edge cases and assignment rules', () => {
     expect(() => resolveValidationOptions({ referenceYear: Number.NaN })).toThrow(RangeError);
   });
 
-  it('supports historical state pairs (OR/OD, TG/TS, UR/UT) and RoC codes (PN, TZ)', () => {
-    for (const code of ['OD', 'OR', 'TS', 'TG', 'UT', 'UR', 'PN', 'TZ']) {
-      expect(check(`L17110${code}1973PLC019786`, { referenceYear: 2026 }).isFormatValid).toBe(true);
-    }
-
-    for (const historicalCode of ['OR', 'TG', 'UR']) {
-      const strict = check(`L17110${historicalCode}1973PLC019786`, {
+  it('supports documented state/RoC codes without inferring retirement from older records', () => {
+    for (const code of ['OR', 'TG', 'UR', 'PN', 'TZ', 'LH', 'LD']) {
+      const result = check(`L17110${code}2026PLC019786`, {
         referenceYear: 2026,
         allowHistoricalCodes: false,
       });
-      expect(strict.isFormatValid).toBe(false);
-      expect(strict.errors[0].code).toBe('CIN_HISTORICAL_STATE_CODE');
-      expect(strict.segments[2].historical).toBe(true);
-      expect(strict.segments[2].verificationStatus).toBe('pending_verification');
+      expect(result.isFormatValid).toBe(true);
+      expect(result.segments[2].verificationStatus).toBe('verified');
+      expect(result.segments[2].historical).toBeUndefined();
     }
-
-    for (const activeCode of ['OD', 'TS', 'UT', 'PN', 'TZ']) {
-      expect(
-        check(`L17110${activeCode}1973PLC019786`, {
-          referenceYear: 2026,
-          allowHistoricalCodes: false,
-        }).isFormatValid,
-      ).toBe(true);
+    for (const code of ['OD', 'TS', 'UT', 'LA', 'SK']) {
+      const result = check(`L17110${code}1973PLC019786`, { referenceYear: 2026 });
+      expect(result.isFormatValid).toBe(true);
+      expect(result.segments[2].verificationStatus).toBe('pending_verification');
     }
+    const ladakh = check('U74999LH2021GOI011282', { referenceYear: 2026 });
+    expect(ladakh.details['State']).toBe('Ladakh');
   });
 
   it('accepts all 12 supported company-type codes in valid CIN format', () => {
@@ -376,22 +369,21 @@ describe('core validation — edge cases and assignment rules', () => {
     }
   });
 
-  it('propagates reference metadata onto ParsedSegment results', () => {
+  it('propagates both verified and provisional reference metadata onto ParsedSegment results', () => {
     const result = check('L17110OR1973FLC019786', { referenceYear: 2026 });
-
-    expect(result.segments[0].verificationStatus).toBe('pending_verification');
-    expect(result.segments[0].referenceSource).toBe('docs/reference/codes.ts');
-    expect(result.segments[0].referenceNote).toBeTruthy();
-
+    expect(result.segments[0].verificationStatus).toBe('verified');
+    expect(result.segments[0].referenceSource).toContain('mcacdm.nic.in');
     expect(result.segments[1].verificationStatus).toBeUndefined();
+    expect(result.segments[2].verificationStatus).toBe('verified');
+    expect(result.segments[2].referenceSource).toContain('mca.gov.in');
+    expect(result.segments[4].verificationStatus).toBe('verified');
+    expect(result.segments[4].referenceSource).toContain('fiuindia.gov.in');
+    expect(result.segments[4].referenceNote).toContain('financial lease');
 
-    expect(result.segments[2].verificationStatus).toBe('pending_verification');
-    expect(result.segments[2].historical).toBe(true);
-    expect(result.segments[2].referenceSource).toBe('docs/reference/codes.ts');
-    expect(result.segments[2].referenceNote).toContain('official MCA');
-
-    expect(result.segments[4].verificationStatus).toBe('pending_verification');
-    expect(result.segments[4].referenceNote).toContain('conflict');
+    const pending = check('L17110OD1973FLC019786', { referenceYear: 2026 });
+    expect(pending.segments[2].verificationStatus).toBe('pending_verification');
+    expect(pending.segments[2].referenceSource).toBe('docs/reference/codes.ts');
+    expect(pending.segments[2].referenceNote).toContain('does not establish');
   });
 
   it('keeps the 5-digit industry-code segment and rejects 6-digit NIC-style input', () => {
@@ -420,20 +412,63 @@ describe('core validation — edge cases and assignment rules', () => {
     }
   });
 
-  it('retains provenance and pending verification status on all reference entries', () => {
+  it('retains source evidence and explicitly marks five outstanding reference mappings', () => {
     const allEntries = [
       ...Object.values(LISTING_STATUS_CODES),
       ...Object.values(STATE_CODES),
       ...Object.values(COMPANY_TYPE_CODES),
     ];
-
-    expect(allEntries.length).toBe(2 + 42 + 12);
+    expect(allEntries.length).toBe(2 + 43 + 12);
+    expect(allEntries.filter((entry) => entry.verificationStatus === 'verified')).toHaveLength(52);
+    expect(allEntries.filter((entry) => entry.verificationStatus === 'pending_verification')
+      .map((entry) => entry.code).sort()).toEqual(['LA', 'OD', 'SK', 'TS', 'UT']);
     for (const entry of allEntries) {
-      expect(entry.verificationStatus).toBe('pending_verification');
-      expect(entry.source).toBe('docs/reference/codes.ts');
       expect(entry.note).toBeTruthy();
       expect(entry.note).not.toContain('vertexaisearch');
+      if (entry.verificationStatus === 'verified') {
+        expect(entry.source?.startsWith('https://')).toBe(true);
+      } else {
+        expect(entry.source).toBe('docs/reference/codes.ts');
+      }
     }
+  });
+
+  it('rejects extra Unicode letters, symbols, invisible controls and non-ASCII digits without alteration', () => {
+    const cin = 'L17110MH1973PLC019786';
+    const cases = [
+      [`é${cin}`, 'é', 1],
+      [`${cin}é`, 'é', 22],
+      [`${cin}😀`, '😀', 22],
+      [`  "${cin}é"`, 'é', 25],
+      [`﻿${cin}`, '﻿', 1],
+      [`${cin}​`, '​', 22],
+      ['L１７１１０MH1973PLC019786', '１', 2],
+      ['L17110MH1973PıC019786', 'ı', 14],
+      ['L17110MH1973PſC019786', 'ſ', 14],
+      ['ÁAA-1234', '́', 2],
+      [`$${cin}`, '$', 1],
+      ['é', 'é', 1],
+    ] as const;
+    for (const [input, character, position] of cases) {
+      const result = check(input);
+      expect(result.isFormatValid).toBe(false);
+      expect(result.originalInput).toBe(input);
+      expect(result.cleanedInput).toBe(input);
+      expect(result.fixes).toHaveLength(0);
+      expect(result.errors[0].code).toBe('UNEXPECTED_CHARACTER');
+      expect(result.errors[0].actual).toBe(character);
+      expect(result.errors[0].position).toBe(position);
+      expect(result.errors[0].message).toContain('U+');
+    }
+  });
+
+  it('still accepts explicitly supported wrapping punctuation, whitespace and LLPIN dashes', () => {
+    const wrapped = check('  “l17110 mh1973plc019786,”  ');
+    expect(wrapped.isFormatValid).toBe(true);
+    expect(wrapped.cleanedInput).toBe('L17110MH1973PLC019786');
+    expect(wrapped.fixes).toHaveLength(3);
+    expect(check('aaa–1234').cleanedInput).toBe('AAA-1234');
+    expect(checkList('\uFEFF').length).toBe(1);
   });
 
   it('processes a 5,000-line batch accurately and logs elapsed time', () => {

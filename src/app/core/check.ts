@@ -12,6 +12,7 @@ import {
   createInvalidLengthError,
   createMultipleIdentifiersError,
   createUnexpectedSeparatorError,
+  createUnexpectedCharacterError,
   createUnexpectedTextError,
   FOREIGN_COMPANY_NOTE,
   resolveValidationOptions,
@@ -61,6 +62,18 @@ function checkWithResolvedOptions(
     return {
       ...base,
       errors: [createUnexpectedTextError(cleaned.detectedTokens)],
+    };
+  }
+
+  if (cleaned.lineIssue === 'unexpected_character') {
+    return {
+      ...base,
+      errors: [
+        createUnexpectedCharacterError(
+          cleaned.unexpectedCharacter ?? '',
+          cleaned.unexpectedCharacterPosition ?? 1,
+        ),
+      ],
     };
   }
 
@@ -147,7 +160,7 @@ export function checkList(
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    if (!line.trim()) {
+    if (/^\p{White_Space}*$/u.test(line)) {
       continue;
     }
 
