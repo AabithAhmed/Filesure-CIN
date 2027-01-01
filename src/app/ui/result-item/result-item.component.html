@@ -1,0 +1,193 @@
+<article class="result-row" [class.is-expanded]="expanded()">
+  <button
+    type="button"
+    class="row-trigger"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="panelId()"
+    (click)="toggle()"
+  >
+    <span class="row-main">
+      <span class="row-top">
+        <span
+          class="fs-badge"
+          [class.fs-badge-valid]="statusKind() === 'valid'"
+          [class.fs-badge-invalid]="statusKind() === 'invalid'"
+          [class.fs-badge-warning]="statusKind() === 'foreign'"
+        >
+          <span class="status-glyph" aria-hidden="true">
+            @if (statusKind() === 'valid') {
+              &#10003;
+            } @else if (statusKind() === 'foreign') {
+              !
+            } @else {
+              &times;
+            }
+          </span>
+          {{ statusLabel() }}
+        </span>
+
+        <code class="identifier">{{ displayIdentifier() }}</code>
+
+        @if (item().fixes.length > 0) {
+          <span class="fs-badge fs-badge-warning">Fixed</span>
+        }
+        @if (item().isDuplicate) {
+          <span class="fs-badge fs-badge-neutral">
+            Duplicate@if (item().duplicateOfLine !== undefined) { · line {{ item().duplicateOfLine }}}
+          </span>
+        }
+      </span>
+
+      <span class="row-subtitle">{{ summarySubtitle() }}</span>
+    </span>
+
+    <span class="chevron" [class.is-open]="expanded()" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path
+          d="M4 6l4 4 4-4"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+  </button>
+
+  @if (expanded()) {
+    <div
+      [id]="panelId()"
+      class="row-details"
+      role="region"
+      [attr.aria-label]="'Details for ' + displayIdentifier()"
+    >
+      @if (showOriginalInput()) {
+        <div class="detail-block">
+          <h3 class="detail-heading">Input comparison</h3>
+          <dl class="comparison-grid">
+            <div>
+              <dt>Original</dt>
+              <dd><code class="fs-mono-inline preserve-ws">{{ item().originalInput }}</code></dd>
+            </div>
+            @if (item().cleanedInput) {
+              <div>
+                <dt>Cleaned</dt>
+                <dd><code class="fs-mono-inline">{{ item().cleanedInput }}</code></dd>
+              </div>
+            }
+          </dl>
+        </div>
+      }
+
+      @if (item().fixes.length > 0) {
+        <div class="detail-block">
+          <h3 class="detail-heading">Formatting corrections</h3>
+          <ul class="detail-list">
+            @for (fix of item().fixes; track fix) {
+              <li>{{ fix }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (item().isDuplicate) {
+        <p class="fs-callout fs-callout-neutral">
+          <strong>Duplicate of line {{ item().duplicateOfLine }}.</strong>
+          Duplicate status does not change format validity.
+        </p>
+      }
+
+      @if (item().note) {
+        <p class="fs-callout fs-callout-warning">{{ item().note }}</p>
+      }
+
+      @if (errorViews().length > 0) {
+        <div class="detail-block">
+          <h3 class="detail-heading">Issues found</h3>
+          <ul class="error-list">
+            @for (view of errorViews(); track view.error.code + '-' + (view.error.position ?? 0)) {
+              <li class="fs-callout fs-callout-error">
+                <p class="error-message">{{ view.error.message }}</p>
+                @if (view.confusableHint) {
+                  <p class="confusable-hint">{{ view.confusableHint }}</p>
+                }
+                <details class="tech-details">
+                  <summary>Technical details</summary>
+                  <p class="error-meta">
+                    <code class="error-code">{{ view.error.code }}</code>
+                    @if (view.error.position !== undefined) {
+                      <span>Position {{ view.error.position }}</span>
+                    }
+                    @if (view.error.expected) {
+                      <span>Expected: {{ view.error.expected }}</span>
+                    }
+                  </p>
+                </details>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (item().segments.length > 0) {
+        <div class="detail-block">
+          <h3 class="detail-heading">CIN breakdown</h3>
+          <ol class="cin-ruler">
+            @for (seg of item().segments; track seg.key) {
+              <li class="seg-cell" [class.seg-invalid]="!seg.valid">
+                <span class="seg-raw-band">{{ seg.raw }}</span>
+                <span class="seg-body">
+                  <span class="seg-pos">
+                    @if (seg.from === seg.to) {
+                      Char {{ seg.from }}
+                    } @else {
+                      Chars {{ seg.from }}–{{ seg.to }}
+                    }
+                  </span>
+                  <span class="seg-label">{{ seg.label }}</span>
+                  @if (seg.valid && seg.value) {
+                    @if (seg.value !== seg.raw) {
+                      <span class="seg-value">{{ seg.value }}</span>
+                    }
+                  } @else {
+                    <span class="seg-value seg-value-invalid">Invalid</span>
+                  }
+                  @if (seg.historical) {
+                    <span class="seg-tag">Historical / alternate</span>
+                  } @else if (seg.verificationStatus === 'pending_verification') {
+                    <span class="seg-tag">Pending verification</span>
+                  }
+                </span>
+              </li>
+            }
+          </ol>
+        </div>
+      }
+
+      @if (llpinRows().length > 0) {
+        <div class="detail-block">
+          <h3 class="detail-heading">LLPIN details</h3>
+          <dl class="comparison-grid">
+            @for (row of llpinRows(); track row.label) {
+              <div>
+                <dt>{{ row.label }}</dt>
+                <dd>{{ row.value }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      }
+
+      @if (referenceNotes().length > 0) {
+        <details class="provenance-details">
+          <summary>Reference-data notes ({{ referenceNotes().length }})</summary>
+          <ul class="provenance-list">
+            @for (entry of referenceNotes(); track entry.label + '-' + entry.raw) {
+              <li><strong>{{ entry.label }} ({{ entry.raw }}):</strong> {{ entry.note }}</li>
+            }
+          </ul>
+        </details>
+      }
+    </div>
+  }
+</article>

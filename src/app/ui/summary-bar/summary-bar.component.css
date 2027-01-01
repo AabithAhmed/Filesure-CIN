@@ -1,0 +1,128 @@
+.summary-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-6);
+}
+
+.stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-control);
+  color: var(--color-text-secondary);
+}
+
+.stat-value {
+  font-size: var(--text-heading-md);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value-sm {
+  font-size: var(--text-heading-sm);
+}
+
+.stat-valid .stat-value {
+  color: var(--color-success-fg);
+}
+
+.stat-invalid .stat-value {
+  color: var(--color-error-fg);
+}
+
+.stat-not-checked .stat-value {
+  color: var(--color-warning-fg);
+}
+
+.stat-attr .stat-value {
+  color: var(--color-text-primary);
+}
+
+.stats-divider {
+  width: 1px;
+  height: 16px;
+  align-self: center;
+  background-color: var(--color-border);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.filter-sep {
+  width: 1px;
+  height: 20px;
+  margin-inline: var(--space-1);
+  background-color: var(--color-border);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-control);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.filter-chip:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-muted);
+}
+
+.filter-chip.is-active {
+  color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.filter-attr {
+  border-style: dashed;
+}
+
+.chip-count {
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+  .stats-divider,
+  .filter-sep {
+    display: none;
+  }
+
+  .filter-chip {
+    min-height: 40px;
+  }
+
+  .stats-row {
+    gap: var(--space-2) var(--space-4);
+  }
+}

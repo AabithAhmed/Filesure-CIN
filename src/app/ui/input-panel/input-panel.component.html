@@ -1,0 +1,75 @@
+<section class="panel" aria-labelledby="input-panel-label">
+  <div class="label-row">
+    <label id="input-panel-label" for="identifier-input" class="input-label">
+      CINs and LLPINs
+    </label>
+    <span class="line-count" aria-live="polite">
+      @if (lineCount() === 0) {
+        0 lines
+      } @else if (lineCount() === 1) {
+        1 line
+      } @else {
+        {{ lineCount().toLocaleString() }} lines
+      }
+    </span>
+  </div>
+
+  <p id="identifier-hint" class="input-hint">
+    One identifier per line.
+  </p>
+
+  <textarea
+    id="identifier-input"
+    class="identifier-textarea"
+    rows="6"
+    spellcheck="false"
+    autocomplete="off"
+    autocapitalize="off"
+    aria-describedby="identifier-hint"
+    placeholder="L17110MH1973PLC019786&#10;AAA-1234"
+    [value]="value()"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+  ></textarea>
+
+  <div class="actions-row">
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="checkRequested.emit()"
+    >
+      Check identifiers
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="loadExamplesRequested.emit()"
+    >
+      Load examples
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-ghost"
+      [disabled]="value().length === 0"
+      (click)="clearRequested.emit()"
+    >
+      Clear
+    </button>
+
+    <span class="shortcut-hint" aria-hidden="true">Ctrl + Enter</span>
+  </div>
+
+  @if (showEmptyHint()) {
+    <p class="empty-notice" role="status">
+      Paste at least one identifier, or try
+      <button
+        type="button"
+        class="inline-link"
+        (click)="loadExamplesRequested.emit()"
+      >
+        Load examples</button>.
+    </p>
+  }
+</section>

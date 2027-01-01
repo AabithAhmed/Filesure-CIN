@@ -1,0 +1,103 @@
+<section class="summary-section" aria-label="Validation summary and filters">
+  <div class="stats-row" aria-live="polite">
+    <p class="stat">
+      <strong class="stat-value">{{ counts().total.toLocaleString() }}</strong>
+      <span class="stat-label">checked</span>
+    </p>
+    <p class="stat stat-valid">
+      <strong class="stat-value">{{ counts().valid.toLocaleString() }}</strong>
+      <span class="stat-label">valid</span>
+    </p>
+    <p class="stat stat-invalid">
+      <strong class="stat-value">{{ counts().invalid.toLocaleString() }}</strong>
+      <span class="stat-label">invalid</span>
+    </p>
+    @if (counts().notChecked > 0) {
+      <p class="stat stat-not-checked">
+        <strong class="stat-value">{{ counts().notChecked.toLocaleString() }}</strong>
+        <span class="stat-label">not checked</span>
+      </p>
+    }
+    @if (counts().fixed > 0 || counts().duplicates > 0) {
+      <span class="stats-divider" aria-hidden="true"></span>
+    }
+    @if (counts().fixed > 0) {
+      <p class="stat stat-attr">
+        <strong class="stat-value stat-value-sm">{{ counts().fixed.toLocaleString() }}</strong>
+        <span class="stat-label">fixed</span>
+      </p>
+    }
+    @if (counts().duplicates > 0) {
+      <p class="stat stat-attr">
+        <strong class="stat-value stat-value-sm">{{ counts().duplicates.toLocaleString() }}</strong>
+        <span class="stat-label">{{ counts().duplicates === 1 ? 'duplicate' : 'duplicates' }}</span>
+      </p>
+    }
+  </div>
+
+  <div class="filter-bar" role="group" aria-label="Filter results">
+    <button
+      type="button"
+      class="filter-chip"
+      [class.is-active]="activeFilter() === 'all'"
+      [attr.aria-pressed]="activeFilter() === 'all'"
+      (click)="selectFilter('all')"
+    >
+      All <span class="chip-count">{{ counts().total.toLocaleString() }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="filter-chip"
+      [class.is-active]="activeFilter() === 'valid'"
+      [attr.aria-pressed]="activeFilter() === 'valid'"
+      (click)="selectFilter('valid')"
+    >
+      Valid <span class="chip-count">{{ counts().valid.toLocaleString() }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="filter-chip"
+      [class.is-active]="activeFilter() === 'invalid'"
+      [attr.aria-pressed]="activeFilter() === 'invalid'"
+      (click)="selectFilter('invalid')"
+    >
+      Invalid <span class="chip-count">{{ counts().invalid.toLocaleString() }}</span>
+    </button>
+
+    @if (counts().notChecked > 0 || activeFilter() === 'not_checked') {
+      <button
+        type="button"
+        class="filter-chip"
+        [class.is-active]="activeFilter() === 'not_checked'"
+        [attr.aria-pressed]="activeFilter() === 'not_checked'"
+        (click)="selectFilter('not_checked')"
+      >
+        Not checked <span class="chip-count">{{ counts().notChecked.toLocaleString() }}</span>
+      </button>
+    }
+
+    <span class="filter-sep" aria-hidden="true"></span>
+
+    <button
+      type="button"
+      class="filter-chip filter-attr"
+      [class.is-active]="activeFilter() === 'fixed'"
+      [attr.aria-pressed]="activeFilter() === 'fixed'"
+      (click)="selectFilter('fixed')"
+    >
+      Fixed <span class="chip-count">{{ counts().fixed.toLocaleString() }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="filter-chip filter-attr"
+      [class.is-active]="activeFilter() === 'duplicates'"
+      [attr.aria-pressed]="activeFilter() === 'duplicates'"
+      (click)="selectFilter('duplicates')"
+    >
+      Duplicates <span class="chip-count">{{ counts().duplicates.toLocaleString() }}</span>
+    </button>
+  </div>
+</section>

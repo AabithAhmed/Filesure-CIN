@@ -1,0 +1,61 @@
+<section
+  class="help-panel"
+  aria-labelledby="format-help-heading"
+  tabindex="-1"
+>
+  <div class="help-header">
+    <h2 id="format-help-heading" class="help-heading">How to read a CIN or LLPIN</h2>
+    <button
+      type="button"
+      class="close-btn"
+      aria-label="Close format help"
+      (click)="closeRequested.emit()"
+    >
+      Close
+    </button>
+  </div>
+
+  <p class="help-intro">
+    A standard Indian <strong>CIN</strong> has 21 characters divided into six segments.
+    Example: <code class="mono-sample">L17110MH1973PLC019786</code>
+  </p>
+
+  <ol class="example-grid">
+    @for (seg of exampleSegments; track seg.position) {
+      <li class="example-seg">
+        <span class="seg-pos">Char {{ seg.position }}</span>
+        <code class="seg-chars">{{ seg.chars }}</code>
+        <span class="seg-label">{{ seg.label }}</span>
+        <span class="seg-meaning">{{ seg.meaning }}</span>
+      </li>
+    }
+  </ol>
+
+  <div class="help-columns">
+    <div class="help-col">
+      <h3 class="sub-heading">LLPIN format</h3>
+      <p class="sub-text">
+        An LLPIN uses 3 letters, a hyphen, and 4 digits — for example
+        <code class="mono-sample">AAA-1234</code>. Unlike a CIN, it does not encode
+        state, incorporation year, or company type.
+      </p>
+    </div>
+
+    <div class="help-col">
+      <h3 class="sub-heading">Safe formatting fixes</h3>
+      <p class="sub-text">
+        FileSure safely repairs surrounding punctuation, accidental spaces, lowercase
+        letters, long dashes, and a missing LLPIN hyphen, and lists every change made.
+        It never guesses ambiguous letters or digits such as <code>O</code> vs <code>0</code>
+        or <code>I</code> vs <code>1</code>.
+      </p>
+    </div>
+  </div>
+
+  <p class="help-note">
+    <strong>Important:</strong> This tool checks identifier format only. A valid format does
+    not confirm that a company or LLP is currently registered with the Ministry of Corporate Affairs.
+    Foreign company numbers (such as <code>F01234</code>) are detected gently but not validated in full.
+  </p>
+</section>
+

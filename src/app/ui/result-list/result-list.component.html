@@ -1,0 +1,46 @@
+<section class="results-section" aria-label="Validation results">
+  @if (entries().length === 0) {
+    <div class="empty-filter">
+      <p class="empty-filter-text">No identifiers match the selected filter.</p>
+      <button
+        type="button"
+        class="btn-link"
+        (click)="resetFilterRequested.emit()"
+      >
+        Show all results
+      </button>
+    </div>
+  } @else {
+    <p class="list-meta" aria-live="polite">
+      @if (totalMatching() === 1) {
+        Showing 1 result
+      } @else {
+        Showing {{ entries().length.toLocaleString() }} of {{ totalMatching().toLocaleString() }} matching results
+      }
+      <span class="meta-sep" aria-hidden="true">·</span>
+      Select a row for details.
+    </p>
+
+    <div class="result-stack">
+      @for (entry of entries(); track entry.id) {
+        <app-result-item [item]="entry.result" [rowId]="entry.id" />
+      }
+    </div>
+
+    <p class="results-disclaimer">
+      Format check only — a valid format does not confirm actual MCA registration.
+    </p>
+
+    @if (remainingCount() > 0) {
+      <div class="pagination-row">
+        <button
+          type="button"
+          class="btn-show-more"
+          (click)="showMoreRequested.emit()"
+        >
+          Show more ({{ remainingCount().toLocaleString() }} remaining)
+        </button>
+      </div>
+    }
+  }
+</section>
