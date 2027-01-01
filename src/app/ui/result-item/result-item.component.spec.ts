@@ -5,7 +5,7 @@ import { ResultItem } from './result-item.component';
 describe('ResultItem', () => {
   it('expands a valid CIN to show connected 6-segment ruler and provenance notes without repeating disclaimer', async () => {
     const fixture = TestBed.createComponent(ResultItem);
-    const result = check('  l17110or1973flc019786, ', { referenceYear: 2026 });
+    const result = check('  l17110od1973flc019786, ', { referenceYear: 2026 });
     fixture.componentRef.setInput('item', result);
     fixture.componentRef.setInput('rowId', 'test-row-1');
     await fixture.whenStable();
@@ -21,8 +21,8 @@ describe('ResultItem', () => {
 
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(el.querySelectorAll('.cin-ruler .seg-cell').length).toBe(6);
-    expect(el.textContent).toContain('Historical / alternate');
     expect(el.textContent).toContain('Pending verification');
+    expect(el.textContent).toContain('Reference-data notes');
     expect(el.querySelector('.registry-footnote')).toBeNull();
   });
 

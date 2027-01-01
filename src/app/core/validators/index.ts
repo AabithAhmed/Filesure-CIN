@@ -11,6 +11,7 @@ export {
   createInvalidLengthError,
   createMultipleIdentifiersError,
   createUnexpectedSeparatorError,
+  createUnexpectedCharacterError,
   createUnexpectedTextError,
   FOREIGN_COMPANY_NOTE,
 } from './identifier-validators';
